@@ -1,0 +1,94 @@
+model:
+  freq: "M"
+  start: "2026-01-31"
+  periods: 60
+  currency: "EUR"
+  min_cash: 5.0
+
+operations:
+  revenue:
+    value0: 200.0
+    growth_annual: 0.06
+  ebitda_margin:
+    value0: 0.30
+  tax_rate: 0.25
+  capex_pct_revenue: 0.04
+  working_capital_pct_revenue: 0.12
+
+debt:
+  rcf:
+    limit: 50.0
+    opening: 0.0
+    maturity_month: 60
+    rate_type: "floating"
+    index: "EURIBOR1M"
+    spread: 0.0325
+    commitment_fee: 0.004
+    sweep: true
+
+  tlb:
+    opening: 250.0
+    maturity_month: 84
+    amort_pct_annual: 0.01
+    rate_type: "floating"
+    index: "EURIBOR3M"
+    spread: 0.045
+    floor: 0.00
+    cash_sweep: true
+
+  second_lien:
+    opening: 75.0
+    maturity_month: 84
+    amort_pct_annual: 0.0
+    rate_type: "floating"
+    index: "EURIBOR3M"
+    spread: 0.070
+    floor: 0.00
+
+  mezz_pik:
+    opening: 50.0
+    maturity_month: 96
+    coupon_cash: 0.02
+    coupon_pik: 0.08
+    pik_compound: "monthly"
+
+waterfall:
+  order:
+    - "interest_cash"
+    - "mandatory_amort"
+    - "min_cash_topup_or_rcf_draw"
+    - "rcf_repay"
+    - "tlb_sweep"
+    - "second_lien_prepay"
+    - "dividends"
+  tlb_sweep_percent: 0.75
+
+interest_rate_risk:
+  shocks_bp: [100, 200]
+  curve_scenarios:
+    - name: "base_flat"
+      method: "flat"
+      level: 0.025
+    - name: "downside_flat"
+      method: "flat"
+      level: 0.040
+
+liquidity_risk:
+  liquidity_coverage_months: 12
+  stress:
+    ebitda_margin_delta: -0.05
+    wc_pct_delta: 0.03
+
+scenarios:
+  - name: "base"
+    overrides: {}
+  - name: "downside"
+    overrides:
+      operations:
+        revenue:
+          growth_annual: 0.02
+      interest_rate_risk:
+        curve_scenarios:
+          - name: "downside_flat"
+            method: "flat"
+            level: 0.045
